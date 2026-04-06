@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .phone {
+            width: 320px;
+            height: 600px;
+            background: #000;
+            border-radius: 25px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 3px solid #333;
+        }
+
+        .header {
+            background: #075e54;
+            color: white;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+        }
+
+        .header img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #dcdcdc;
+            margin-left: 45px;
+        }
+
+        .chat {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #ece5dd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 75%;
+            position: relative;
+        }
+
+        .girl {
+            background: white;
+        }
+
+        .boy {
+            background: #dcf8c6;
+            align-self: flex-end;
+        }
+
+        /* ticks */
+        .ticks {
+            font-size: 12px;
+            color: gray;
+            position: absolute;
+            bottom: 2px;
+            right: 8px;
+        }
+
+        .seen {
+            color: #4fc3f7;
+        }
+
+        .typing {
+            font-size: 13px;
+            color: gray;
+            margin: 5px 0;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 10px;
+            background: #fff;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        button {
+            margin-left: 8px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background: #25d366;
+            color: white;
+            cursor: pointer;
+        }
+
+        .blocked {
+            text-align: center;
+            color: gray;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="phone">
+
+        <div class="header">
+            <div class="header-top">
+                <img src="471640b0-85e3-400c-9a50-6833a07dec02.png">
+                <h3>Piyu Baby ❤️</h3>
+            </div>
+            <div class="status" id="status">online</div>
+        </div>
+
+        <div class="chat" id="chat">
+            <div class="message girl">congratulations baby aap jeet gaye so proud of you!! -aapki piyu ❤️❤️❤️</div>
+        </div>
+
+        <div class="input-area" id="inputArea">
+            <input type="text" id="msgInput" placeholder="Type a message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+
+        <div class="blocked" id="blockedText">
+            This user has blocked you
+        </div>
+
+    </div>
+
+    <audio id="notifSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+    <script>
+        function sendMessage() {
+            let input = document.getElementById("msgInput");
+            let chat = document.getElementById("chat");
+            let status = document.getElementById("status");
+
+            if (input.value.trim() === "") return;
+
+            // Create message
+            let boyMsg = document.createElement("div");
+            boyMsg.className = "message boy";
+            boyMsg.innerHTML = input.value + '<span class="ticks" id="ticks">✔</span>';
+            chat.appendChild(boyMsg);
+
+            input.value = "";
+            chat.scrollTop = chat.scrollHeight;
+
+            let ticks = boyMsg.querySelector(".ticks");
+
+            // ✔ → ✔✔ (delivered)
+            setTimeout(() => {
+                ticks.innerText = "✔✔";
+            }, 800);
+
+            // ✔✔ → blue ✔✔ (seen)
+            setTimeout(() => {
+                ticks.innerText = "✔✔";
+                ticks.classList.add("seen");
+            }, 1600);
+
+            // Typing state
+            setTimeout(() => {
+                status.innerText = "typing...";
+
+                let typing = document.createElement("div");
+                typing.className = "typing";
+                typing.id = "typing";
+                typing.innerText = "Piyu Baby ❤️ is typing...";
+                chat.appendChild(typing);
+                chat.scrollTop = chat.scrollHeight;
+
+                // Reply
+                setTimeout(() => {
+                    typing.remove();
+                    status.innerText = "online";
+
+                    let girlMsg = document.createElement("div");
+                    girlMsg.className = "message girl";
+                    girlMsg.innerText = "you wish!! aapko apni itni pyaari si teacher ko jeetne dena chahiye tha 😒";
+                    chat.appendChild(girlMsg);
+
+                    document.getElementById("notifSound").play();
+
+                    chat.scrollTop = chat.scrollHeight;
+
+                    // INSTANT BLOCK (no delay now)
+                    status.innerText = "last seen today at 2:47 PM";
+                    document.getElementById("inputArea").style.display = "none";
+                    document.getElementById("blockedText").style.display = "block";
+
+                }, 1500);
+
+            }, 1800);
+        }
+    </script>
+
+</body>
+
+</html>
